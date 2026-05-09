@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ritmes Digital - Drum Machine Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .pad-active {
+            transform: scale(0.95);
+            filter: brightness(1.2);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+            user-select: none;
+        }
+        /* Mode Nit (Predeterminat) */
+        body.dark {
+            background-color: #0f172a;
+            color: white;
+        }
+        body.dark .container-card {
+            background-color: #1e293b;
+            border-color: #334155;
+        }
+        /* Mode Dia */
+        body.light {
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        body.light .container-card {
+            background-color: #ffffff;
+            border-color: #e2e8f0;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        body.light .text-slate-400 { color: #64748b; }
+        body.light .border-slate-700 { border-color: #e2e8f0; }
+    </style>
+</head>
+<body class="dark flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- Botó de canvi de mode -->
+    <div class="fixed top-6 right-6">
+        <button id="theme-toggle" class="p-3 rounded-full bg-slate-700 hover:bg-slate-600 transition-colors shadow-lg border border-slate-500">
+            <span id="theme-icon-sun" class="hidden">☀️</span>
+            <span id="theme-icon-moon">🌙</span>
+        </button>
+    </div>
+
+    <div class="container-card max-w-4xl w-full p-8 rounded-3xl shadow-2xl border transition-colors">
+        <header class="text-center mb-8">
+            <h1 id="main-title" class="text-3xl font-bold tracking-tight text-cyan-400">RITMES DIGITAL PRO</h1>
+            <p class="text-slate-400 text-sm mt-2">Prem els botons o utilitza el teclat</p>
+        </header>
+
+        <!-- Graella de Pads -->
+        <div class="grid grid-cols-6 gap-4 mb-8">
+            <!-- Fila 1 -->
+            <button id="kick" class="pad h-24 rounded-xl bg-rose-600 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-rose-500 shadow-lg text-white">
+                <span>KICK</span>
+                <span class="text-xs opacity-50 mt-1">[1]</span>
+            </button>
+            <button id="snare" class="pad h-24 rounded-xl bg-emerald-600 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-emerald-500 shadow-lg text-white">
+                <span>SNARE</span>
+                <span class="text-xs opacity-50 mt-1">[2]</span>
+            </button>
+            <button id="clap" class="pad h-24 rounded-xl bg-amber-600 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-amber-500 shadow-lg text-white">
+                <span>CLAP</span>
+                <span class="text-xs opacity-50 mt-1">[3]</span>
+            </button>
+            <button id="shaker" class="pad h-24 rounded-xl bg-emerald-400 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-emerald-300 shadow-lg text-white">
+                <span>SHAKE</span>
+                <span class="text-xs opacity-50 mt-1">[8]</span>
+            </button>
+            <!-- CANVI: CYMBAL ara a la Fila 1 -->
+            <button id="cymbal" class="pad h-24 rounded-xl bg-sky-400 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-sky-300 shadow-lg text-white">
+                <span>CYMBAL</span>
+                <span class="text-xs opacity-50 mt-1">[9]</span>
+            </button>
+            <button id="cowbell" class="pad h-24 rounded-xl bg-amber-400 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-amber-300 shadow-lg text-white">
+                <span>BELL</span>
+                <span class="text-xs opacity-50 mt-1">[0]</span>
+            </button>
+
+            <!-- Fila 2 -->
+            <button id="hat-closed" class="pad h-24 rounded-xl bg-sky-600 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-sky-500 shadow-lg text-white">
+                <span>HATS C</span>
+                <span class="text-xs opacity-50 mt-1">[Q]</span>
+            </button>
+            <button id="hat-open" class="pad h-24 rounded-xl bg-sky-500 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-sky-400 shadow-lg text-white">
+                <span>HATS O</span>
+                <span class="text-xs opacity-50 mt-1">[W]</span>
+            </button>
+            <button id="wood" class="pad h-24 rounded-xl bg-orange-600 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-orange-500 shadow-lg text-white">
+                <span>WOOD</span>
+                <span class="text-xs opacity-50 mt-1">[E]</span>
+            </button>
+            <!-- CANVI: RIM ara a la Fila 2 -->
+            <button id="rim" class="pad h-24 rounded-xl bg-rose-400 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-rose-300 shadow-lg text-white">
+                <span>RIM</span>
+                <span class="text-xs opacity-50 mt-1">[I]</span>
+            </button>
+            <button id="ride" class="pad h-24 rounded-xl bg-sky-300 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-sky-200 shadow-lg text-slate-800">
+                <span>RIDE</span>
+                <span class="text-xs opacity-50 mt-1">[O]</span>
+            </button>
+            <button id="perc" class="pad h-24 rounded-xl bg-indigo-600 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-indigo-500 shadow-lg text-white">
+                <span>PERC</span>
+                <span class="text-xs opacity-50 mt-1">[P]</span>
+            </button>
+
+            <!-- Fila 3 -->
+            <button id="tom-low" class="pad h-24 rounded-xl bg-violet-800 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-violet-700 shadow-lg text-white">
+                <span>TOM L</span>
+                <span class="text-xs opacity-50 mt-1">[A]</span>
+            </button>
+            <button id="tom-mid" class="pad h-24 rounded-xl bg-violet-400 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-violet-300 shadow-lg text-white">
+                <span>TOM M</span>
+                <span class="text-xs opacity-50 mt-1">[S]</span>
+            </button>
+            <button id="tom-high" class="pad h-24 rounded-xl bg-violet-600 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-violet-500 shadow-lg text-white">
+                <span>TOM H</span>
+                <span class="text-xs opacity-50 mt-1">[D]</span>
+            </button>
+            <button id="noise" class="pad h-24 rounded-xl bg-pink-600 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-pink-500 shadow-lg text-white">
+                <span>SFX</span>
+                <span class="text-xs opacity-50 mt-1">[K]</span>
+            </button>
+            <button id="laser" class="pad h-24 rounded-xl bg-lime-600 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-lime-500 shadow-lg text-white">
+                <span>LASER</span>
+                <span class="text-xs opacity-50 mt-1">[L]</span>
+            </button>
+            <button id="sub" class="pad h-24 rounded-xl bg-slate-900 font-bold flex flex-col items-center justify-center transition-all active:scale-95 hover:bg-slate-700 shadow-lg text-white">
+                <span>SUB</span>
+                <span class="text-xs opacity-50 mt-1">[Ñ]</span>
+            </button>
+        </div>
+
+        <div class="text-center text-sm text-slate-500 border-t border-slate-700 pt-6 transition-colors">
+            <p class="italic">App creada per Miguel Castellá</p>
+        </div>
+    </div>
+
+    <script>
+        // Gestió del Tema (Nit/Dia)
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('theme-icon-sun');
+        const moonIcon = document.getElementById('theme-icon-moon');
+        const title = document.getElementById('main-title');
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.body.classList.toggle('dark');
+            document.body.classList.toggle('light', !isDark);
+            
+            sunIcon.classList.toggle('hidden', isDark);
+            moonIcon.classList.toggle('hidden', !isDark);
+            
+            if (isDark) {
+                themeToggle.classList.replace('bg-white', 'bg-slate-700');
+                title.classList.replace('text-cyan-600', 'text-cyan-400');
+            } else {
+                themeToggle.classList.replace('bg-slate-700', 'bg-white');
+                title.classList.replace('text-cyan-400', 'text-cyan-600');
+            }
+        });
+
+        // Inicialització del context d'àudio
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Generadors de so sintètics
+        const sounds = {
+            kick: () => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                gain.gain.setValueAtTime(1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            },
+            snare: () => {
+                const noise = audioCtx.createBufferSource();
+                const bufferSize = audioCtx.sampleRate * 0.2;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                noise.buffer = buffer;
+                const osc = audioCtx.createOscillator();
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+                const gain = audioCtx.createGain();
+                noise.connect(gain); osc.connect(gain); gain.connect(audioCtx.destination);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                noise.start(); osc.start();
+                noise.stop(audioCtx.currentTime + 0.2); osc.stop(audioCtx.currentTime + 0.2);
+            },
+            clap: () => {
+                const noise = audioCtx.createBufferSource();
+                const bufferSize = audioCtx.sampleRate * 0.1;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                noise.buffer = buffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'highpass'; filter.frequency.value = 1500;
+                const gain = audioCtx.createGain();
+                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                noise.start(); noise.stop(audioCtx.currentTime + 0.1);
+            },
+            'hat-closed': () => {
+                const noise = audioCtx.createBufferSource();
+                const bufferSize = audioCtx.sampleRate * 0.05;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                noise.buffer = buffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'highpass'; filter.frequency.value = 8000;
+                const gain = audioCtx.createGain();
+                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                noise.start(); noise.stop(audioCtx.currentTime + 0.05);
+            },
+            'hat-open': () => {
+                const noise = audioCtx.createBufferSource();
+                const bufferSize = audioCtx.sampleRate * 0.4;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                noise.buffer = buffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'highpass'; filter.frequency.value = 7000;
+                const gain = audioCtx.createGain();
+                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                noise.start(); noise.stop(audioCtx.currentTime + 0.4);
+            },
+            'tom-high': () => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(250, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            },
+            'tom-low': () => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.6, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            },
+            perc: () => {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'square';
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            },
+            noise: () => {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sawtooth';
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(40, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(1000, audioCtx.currentTime + 0.4);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            },
+            rim: () => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle'; osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.02);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.02);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.02);
+            },
+            shaker: () => {
+                const noise = audioCtx.createBufferSource();
+                const bufferSize = audioCtx.sampleRate * 0.03;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                noise.buffer = buffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'highpass'; filter.frequency.value = 10000;
+                const gain = audioCtx.createGain();
+                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.03);
+                noise.start();
+            },
+            cowbell: () => {
+                const osc1 = audioCtx.createOscillator(); const osc2 = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc1.frequency.value = 540; osc2.frequency.value = 800;
+                osc1.type = 'square'; osc2.type = 'square';
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass'; filter.frequency.value = 800;
+                osc1.connect(filter); osc2.connect(filter); filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc1.start(); osc2.start();
+                osc1.stop(audioCtx.currentTime + 0.2); osc2.stop(audioCtx.currentTime + 0.2);
+            },
+            cymbal: () => {
+                const noise = audioCtx.createBufferSource();
+                const bufferSize = audioCtx.sampleRate * 1.5;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                noise.buffer = buffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'highpass'; filter.frequency.value = 4000;
+                const gain = audioCtx.createGain();
+                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.5);
+                noise.start();
+            },
+            ride: () => {
+                const osc = audioCtx.createOscillator(); osc.frequency.value = 3000;
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.6);
+            },
+            'tom-mid': () => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+            },
+            wood: () => {
+                const osc = audioCtx.createOscillator(); osc.type = 'sine';
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            },
+            laser: () => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(1500, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            },
+            sub: () => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(60, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(40, audioCtx.currentTime + 0.8);
+                gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.8);
+            }
+        };
+
+        function trigger(id) {
+            initAudio();
+            if (sounds[id]) {
+                sounds[id]();
+                const el = document.getElementById(id);
+                if(el) {
+                    el.classList.add('pad-active');
+                    setTimeout(() => el.classList.remove('pad-active'), 100);
+                }
+            }
+        }
+
+        document.querySelectorAll('.pad').forEach(button => {
+            button.addEventListener('mousedown', () => trigger(button.id));
+        });
+
+        // Mapatge de tecles actualitzat segons les noves posicions
+        const keyMap = {
+            '1': 'kick', '2': 'snare', '3': 'clap', '8': 'shaker', '9': 'cymbal', '0': 'cowbell',
+            'q': 'hat-closed', 'w': 'hat-open', 'e': 'wood', 'i': 'rim', 'o': 'ride', 'p': 'perc',
+            'a': 'tom-low', 's': 'tom-mid', 'd': 'tom-high', 'k': 'noise', 'l': 'laser', 'ñ': 'sub'
+        };
+
+        window.addEventListener('keydown', (e) => {
+            const id = keyMap[e.key.toLowerCase()];
+            if (id) trigger(id);
+        });
+    </script>
+</body>
+</html>
